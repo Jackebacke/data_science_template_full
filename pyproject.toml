@@ -1,48 +1,52 @@
 [build-system]
-requires = ["flit_core >=3.2,<4"]
-build-backend = "flit_core.buildapi"
+requires = ["uv_build>=0.11.16,<0.12.0"]
+build-backend = "uv_build" # TODO: uv hatchling or setuptools?
 
 [project]
 name = "module_name"
-version = "0.0.1"
+version = "0.1.0"
 description = "Full template for creating data science projects."
-authors = [
-  { name = "Jakob Nilsson" },
-]
-license = { file = "LICENSE" }
 readme = "README.md"
+license = { file = "LICENSE" }
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: MIT License"
 ]
-dependencies = [
-    "ipython",
-    "jupyterlab",
-    "loguru",
-    "matplotlib",
-    "mkdocs",
-    "notebook",
-    "numpy",
-    "pandas",
-    "pip",
-    "python-dotenv",
-    "ruff",
-    "scikit-learn",
-    "tqdm",
-    "typer",
+authors = [
+    { name = "Jakob Nilsson"}
 ]
+requires-python = ">=3.13"
+dependencies = [
+    "jupyterlab>=4.7.0",
+    "loguru>=0.8.0",
+    "matplotlib>=3.11.2",
+    "notebook>=7.7.0",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pip>=26.3.1",
+    "python-dotenv>=1.2.4",
+    "pyyaml>=6.0.5",
+    "scikit-learn>=1.10.0",
+    "tqdm>=4.70.2",
+    "typer>=0.29.5",
+]
+
 [dependency-groups]
 dev = [
     "pyright>=1.1.414",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
 ]
+
+[project.scripts]
+module_name = "module_name:main" # FIXME: placeholder
 
 
 [tool.ruff]
 line-length = 99
-src = ["module_name"]
-include = ["pyproject.toml", "module_name/**/*.py"]
+src = ["src"]
+include = ["pyproject.toml", "src/**/*.py"]
 
 [tool.ruff.lint]
 extend-select = ["I"]  # Add import sorting
@@ -50,4 +54,5 @@ extend-select = ["I"]  # Add import sorting
 [tool.ruff.lint.isort]
 known-first-party = ["module_name"]
 force-sort-within-sections = true
+
 

@@ -3,8 +3,8 @@
 #################################################################################
 
 PROJECT_NAME = data_science_template_-_full
-PYTHON_VERSION = 3.13
 PYTHON_INTERPRETER = python
+PYTHON_VERSION = 3.11
 
 #################################################################################
 # COMMANDS                                                                      #
@@ -17,22 +17,25 @@ requirements:
 	uv sync
 	
 
-
-
-## Delete all compiled Python files
+## Delete all temporary files and directories
 .PHONY: clean
 clean:
+	@echo "Cleaning up temporary files and directories..."
 	find . -type f -name "*.py[co]" -delete
 	find . -type d -name "__pycache__" -delete
+	find . -type d -name "*.egg-info" -delete
+	find . -type f -name ".coverage*" -delete
+	rm -rf .pytest_cache .ruff_cache htmlcov build dist
 
 
-## Lint using ruff (use `make format` to do formatting)
+
+## Lint using ruff (verify code quality; use `make format` to do formatting)
 .PHONY: lint
 lint:
 	ruff format --check
 	ruff check
 
-## Format source code with ruff
+## Format source code with ruff (fixes issues and formats code)
 .PHONY: format
 format:
 	ruff check --fix
@@ -43,7 +46,7 @@ format:
 ## Run tests
 .PHONY: test
 test:
-	python -m pytest tests
+	uv run pytest -v --durations=5 --cov=module_name --cov-report=term-missing
 
 
 ## Set up Python interpreter environment
@@ -53,9 +56,6 @@ create_environment:
 	@echo ">>> New uv virtual environment created. Activate with:"
 	@echo ">>> Windows: .\\\\.venv\\\\Scripts\\\\activate"
 	@echo ">>> Unix/macOS: source ./.venv/bin/activate"
-
-
-
 
 #################################################################################
 # PROJECT RULES                                                                 #
