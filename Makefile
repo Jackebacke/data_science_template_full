@@ -2,9 +2,8 @@
 # GLOBALS                                                                       #
 #################################################################################
 
-PROJECT_NAME = data_science_template_-_full
+PACKAGE_NAME = module_name
 PYTHON_INTERPRETER = python
-PYTHON_VERSION = 3.11
 
 #################################################################################
 # COMMANDS                                                                      #
@@ -15,47 +14,63 @@ PYTHON_VERSION = 3.11
 .PHONY: requirements
 requirements:
 	uv sync
-	
 
-## Delete all temporary files and directories
+## Delete all temporary files and directories (keeps .venv)
 .PHONY: clean
 clean:
 	@echo "Cleaning up temporary files and directories..."
-	find . -type f -name "*.py[co]" -delete
-	find . -type d -name "__pycache__" -delete
-	find . -type d -name "*.egg-info" -delete
-	find . -type f -name ".coverage*" -delete
-	rm -rf .pytest_cache .ruff_cache htmlcov build dist
+	find . \( -path ./.venv -o -path ./.git \) -prune -o -type d \( \
+		-name "__pycache__" \
+		-o -name "*.egg-info" \
+		-o -name ".ipynb_checkpoints" \
+		-o -name ".pytest_cache" \
+		-o -name ".ruff_cache" \
+		-o -name ".mypy_cache" \
+		-o -name ".hypothesis" \
+		-o -name ".tox" \
+		-o -name ".nox" \
+		\) -prune -exec rm -rf {} +
+	find . \( -path ./.venv -o -path ./.git \) -prune -o -type f \( \
+		-name "*.py[co]" \
+		-o -name ".coverage" \
+		-o -name ".coverage.*" \
+		-o -name "coverage.xml" \
+		-o -name ".DS_Store" \
+		\) -exec rm -f {} +
+	rm -rf htmlcov build dist .eggs site .benchmarks
 
-
+## Delete everything from clean, plus the virtual environment
+.PHONY: clean-all
+clean-all: clean
+	rm -rf .venv
+	@echo "Removed .venv. Run 'make requirements' to recreate it."
 
 ## Lint using ruff (verify code quality; use `make format` to do formatting)
 .PHONY: lint
 lint:
-	ruff format --check
-	ruff check
+	uv run ruff format --check
+	uv run ruff check
 
 ## Format source code with ruff (fixes issues and formats code)
 .PHONY: format
 format:
-	ruff check --fix
-	ruff format
+	uv run ruff check --fix
+	uv run ruff format
 
-
+## Type check with pyright
+.PHONY: typecheck
+typecheck:
+	uv run pyright
 
 ## Run tests
 .PHONY: test
 test:
-	uv run pytest -v --durations=5 --cov=module_name --cov-report=term-missing
+	uv run pytest -v --durations=5 --cov=$(PACKAGE_NAME) --cov-report=term-missing
 
+## Precommit checks (lint, typecheck, test)
+.PHONY: check
+check: lint typecheck test
 
-## Set up Python interpreter environment
-.PHONY: create_environment
-create_environment:
-	uv venv --python $(PYTHON_VERSION)
-	@echo ">>> New uv virtual environment created. Activate with:"
-	@echo ">>> Windows: .\\\\.venv\\\\Scripts\\\\activate"
-	@echo ">>> Unix/macOS: source ./.venv/bin/activate"
 
 #################################################################################
 # PROJECT RULES                                                                 #
@@ -65,7 +80,7 @@ create_environment:
 ## Make dataset
 .PHONY: data
 data: requirements
-	$(PYTHON_INTERPRETER) module_name/dataset.py
+	uv run python src/$(PACKAGE_NAME)/dataset.py 
 
 
 #################################################################################
